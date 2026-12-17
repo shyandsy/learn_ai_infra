@@ -4,6 +4,10 @@ import torch
 import torch.nn.functional as F
 import time
 
+torch.backends.cuda.matmul.allow_tf32 = True
+torch.backends.cudnn.allow_tf32 = True
+torch.set_float32_matmul_precision("high")
+
 BATCH_SIZE = 128 #64
 BLOCK_SIZE = 256 # 1024
 D_MODEL = 256
@@ -20,9 +24,10 @@ def sync(dev: str) -> None:
 
 if __name__ == '__main__':
     prepare = Prepare("input.txt", 
-        batch_size=BATCH_SIZE, 
-        block_size=BLOCK_SIZE)
-    tr_loader, val_loader = prepare.prepare()
+        B=BATCH_SIZE, 
+        T=BLOCK_SIZE)
+    
+    tr_loader, val_loader = prepare.tr_dl(), prepare.val_dl()
     V = prepare.vocab_size()
 
     device = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")

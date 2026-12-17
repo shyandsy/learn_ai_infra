@@ -19,25 +19,28 @@ class Transformer(nn.Module):
         self.N_LAYER = n_layer
         self.device = device
 
-        self.embed = Embed(self.V, self.B, self.T, d_model, device)
+        self.embed = Embed(self.V, self.B, self.T, d_model)
         self.decoders = nn.ModuleList([
-            Decoder(self.B, self.T, self.D_MODEL, self.N_HEAD, device)
+            Decoder(self.B, self.T, self.D_MODEL, self.N_HEAD)
             for _ in range(n_layer)
         ])
 
-        self.lm_head = nn.Linear(d_model, self.V, bias=False, device=device)
+        self.ln_f = nn.LayerNorm(d_model)
+
+        self.lm_head = nn.Linear(d_model, self.V, bias=False)
 
     def forward(self, x):
         assert(x.ndim == 2)
-        #assert(x.shape == (self.B, self.T))
         assert(x.dtype == torch.long)
-        # print("idx", x)
 
         h = self.embed(x)
 
         # result: (B, T, d_model)
         for decoder in self.decoders:
             h = decoder(h)
+
+        # ln_f
+        h = self.ln_f(h)
 
         # (B, T, d_model) -> (B, T, V)
         h = self.lm_head(h)

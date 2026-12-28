@@ -1,0 +1,13 @@
+# 以 Google 风格为基础（Google 风格通常更受推崇，且 VS Code 兼容性好）
+BasedOnStyle: Google
+
+# 关键修正 1：强制所有函数体（包括构造函数和析构函数）都不允许放在单行
+AllowShortFunctionsOnASingleLine: None
+
+# 关键修正 2：大括号附在同行（K&R 风格），而不是独占一行
+BreakBeforeBraces: Attach
+
+# 关键修正 3：禁止参数换行后强制对齐左括号（解决“左一坨右一坨”的错位）
+AlignAfterOpenBracket: DontAlign
+IndentWidth: 4
+ContinuationIndentWidth: 4
